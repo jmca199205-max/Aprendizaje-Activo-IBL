@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infografía Interactiva — Aprendizaje Activo e IBL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       INFOGRAFÍA INTERACTIVA DE LISTA — Vanilla CSS
+       ============================================================
+
+       PALETA DE COLORES (temática científica / académica):
+       ─────────────────────────────────────────────
+       • #134E5E  → Azul teal profundo  (primario oscuro)
+       • #3CB4A0  → Verde teal medio    (primario claro)
+       • #F28C38  → Naranja cálido      (acento)
+
+       ÍCONOS (emoji) por ítem:
+       1. 🔬  2. ❓  3. ⏳  4. 📖  5. 🎯
+       ============================================================ */
+
+
+    /* ── RESET Y BASE ──────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #EEF2F7;
+      color: #1A2332;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+
+    /* ── CONTENEDOR PRINCIPAL ──────────────────── */
+    .infographic {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 2.5rem;
+    }
+
+
+    /* ── ENCABEZADO ────────────────────────────── */
+    .infographic-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid #D4DDE8;
+    }
+
+    .header-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #3CB4A0;
+      background-color: rgba(60, 180, 160, 0.1);
+      padding: 0.3rem 0.9rem;
+      border-radius: 50px;
+      margin-bottom: 1.25rem;
+    }
+
+    .header-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #134E5E;
+      margin-bottom: 0.85rem;
+      letter-spacing: -0.025em;
+    }
+
+    .header-subtitle {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: #4A5568;
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* Tres puntos decorativos bajo el subtítulo */
+    .header-deco {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .header-deco span {
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #D4DDE8;
+      transition: background-color 0.4s ease-in-out;
+    }
+
+    .header-deco span:nth-child(2) {
+      background-color: #3CB4A0;
+    }
+
+
+    /* ── LISTA PRINCIPAL ───────────────────────── */
+    .infographic-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+
+    /* ── CADA ÍTEM DE LA LISTA (Mobile First) ──── */
+    .list-item {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 1rem;
+      align-items: start;
+      background-color: #FFFFFF;
+      border-radius: 14px;
+      padding: 1.25rem;
+      border: 1px solid #D4DDE8;
+      transition: all 0.4s ease-in-out;
+      min-height: 80px;
+    }
+
+    .list-item:hover {
+      border-color: #3CB4A0;
+      box-shadow:
+        0 8px 32px rgba(19, 78, 94, 0.07),
+        0 2px 8px rgba(19, 78, 94, 0.04);
+      transform: translateY(-3px);
+    }
+
+
+    /* ============================================================
+       EFECTO #18 — DESPLAZAMIENTO DEL ÍCONO (Semicírculo)
+       ============================================================
+       Técnica:
+       • ::before  → Semicírculo SUPERIOR (siempre visible)
+       • ::after   → Semicírculo INFERIOR (inicialmente rotado -180°)
+       • Al hacer :hover sobre el <li>, ::after rota a 0°
+         completando el fondo circular.
+
+       ⚙️  PARA AJUSTAR LA VELOCIDAD DE ROTACIÓN:
+
+       Busca la regla `.icon-circle::after` más abajo
+       y cambia el valor de `transition`. Ejemplos:
+
+         transition: transform 0.3s ease-in-out;  → rápido
+         transition: transform 0.5s ease-in-out;  → normal
+         transition: transform 0.8s ease-in-out;  → lento
+         transition: transform 1s cubic-bezier(...)
+           → curva de aceleración personalizada
+       ============================================================ */
+
+    .icon-circle {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Semicírculo superior — visible en estado reposo */
+    .icon-circle::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-color: #3CB4A0;
+      clip-path: inset(0 0 50% 0);
+      z-index: 0;
+      transition: background-color 0.4s ease-in-out;
+    }
+
+    /* Semicírculo inferior — se revela con rotación al hover */
+    .icon-circle::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-color: #134E5E;
+      clip-path: inset(50% 0 0 0);
+      z-index: 0;
+      transform: rotate(-180deg);
+      transform-origin: 50% 0%;
+      /*
+       * ⚙️ VELOCIDAD DE ROTACIÓN → ajusta aquí el primer valor (0.5s):
+       */
+      transition: transform 0.5s ease-in-out, background-color 0.4s ease-in-out;
+    }
+
+    /* Al hover: el semicírculo inferior rota a su posición natural */
+    .list-item:hover .icon-circle::after {
+      transform: rotate(0deg);
+    }
+
+    /* Cambio de color armónico al hover */
+    .list-item:hover .icon-circle::before {
+      background-color: #134E5E;
+    }
+
+    .list-item:hover .icon-circle::after {
+      background-color: #0A3A47;
+    }
+
+    /* Número centrado dentro del círculo */
+    .icon-number {
+      position: relative;
+      z-index: 1;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      pointer-events: none;
+    }
+
+
+    /* ── CONTENIDO DE TEXTO ────────────────────── */
+    .item-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .item-emoji {
+      margin-right: 0.35rem;
+      font-size: 1rem;
+      vertical-align: middle;
+    }
+
+
+    /* ============================================================
+       EFECTO #24 — LÍNEA DE MENÚ ONDULADA
+       ============================================================
+       Técnica:
+       • Un SVG ondulado se asigna como background-image.
+       • En reposo, background-position lo desplaza fuera del área
+         visible (oculto).
+       • Al hacer :hover, una animación @keyframes desliza el fondo
+         horizontalmente, revelando la onda en movimiento.
+
+       ⚙️  PARA CAMBIAR EL SVG EN BASE64:
+
+       1. Diseña tu SVG ondulado. Ejemplo mínimo:
+          <svg xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 100 8">
+            <path d="M0 4c5-3 10 3 15 0s10-3 15 0..."
+              fill="none" stroke="#F28C38"
+              stroke-width="2"/>
+          </svg>
+
+       2. Conviértelo a base64 en cualquier herramienta
+          online (ej: base64-image.de, opencode.app).
+
+       3. Reemplaza la línea `background-image: url(...)`
+          de .item-title por:
+
+          background-image: url("data:image/svg+xml;base64,
+            [PEGAR_AQUÍ_TU_CADENA_BASE64]");
+
+       4. Asegúrate de que el ancho del viewBox del SVG
+          coincida con el valor de `background-size`
+          definido más abajo (actualmente: 100px).
+
+       ⚙️  PARA CAMBIAR EL COLOR DE LA ONDA:
+
+       En el SVG actual (formato URL-encoded), busca:
+          %23F28C38
+       (%23 es el símbolo # codificado, F28C38 es el hex).
+       Reemplaza "F28C38" por tu color HEX deseado.
+       Si usas base64, cambia el color directamente en
+       el SVG antes de codificarlo.
+       ============================================================ */
+
+    .item-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1A2332;
+      line-height: 1.45;
+      display: inline;
+      transition: color 0.4s ease-in-out;
+      padding-bottom: 8px;
+      background-repeat: repeat-x;
+      background-position: -200px 100%;
+      background-size: 100px 6px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cpath d='M0 4c5-3 10 3 15 0s10-3 15 0 10 3 15 0 10-3 15 0 10 3 15 0' fill='none' stroke='%23F28C38' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    }
+
+    /* Al hover del ítem: activar animación de onda + cambio de color */
+    .list-item:hover .item-title {
+      color: #134E5E;
+      animation: wave-slide 1.2s linear infinite;
+    }
+
+    /*
+     * @keyframes wave-slide
+     * Desliza el patrón de onda desde la izquierda hacia la derecha.
+     *
+     * ⚙️ PARA AJUSTAR LA VELOCIDAD DE LA ONDA:
+     *    Cambia `1.2s` en la regla `animation` de arriba.
+     *    Ejemplo: 0.8s = rápido, 2s = lento, 3s = muy lento.
+     *
+     * ⚙️ PARA AJUSTAR LA AMPLITUD DEL DESLIZAMIENTO:
+     *    El valor `-100px` en `0%` debe ser igual al ancho
+     *    definido en `background-size` del .item-title.
+     */
+    @keyframes wave-slide {
+      0% {
+        background-position: -100px 100%;
+      }
+      100% {
+        background-position: 0 100%;
+      }
+    }
+
+
+    /* ── DESCRIPCIÓN ───────────────────────────── */
+    .item-desc {
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: #4A5568;
+      line-height: 1.75;
+    }
+
+
+    /* ── PIE DE PÁGINA (FOOTER) ────────────────── */
+    .infographic-footer {
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid #D4DDE8;
+      text-align: center;
+    }
+
+    .footer-source {
+      margin-bottom: 0;
+    }
+
+    .footer-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #3CB4A0;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-text {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: #4A5568;
+      font-style: italic;
+      line-height: 1.65;
+      max-width: 620px;
+      margin: 0 auto 0.5rem;
+    }
+
+    .footer-doi {
+      font-size: 0.78rem;
+      color: #4A5568;
+      word-break: break-all;
+    }
+
+    .footer-doi a {
+      color: #134E5E;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px dashed #3CB4A0;
+      transition: all 0.3s ease;
+    }
+
+    .footer-doi a:hover {
+      color: #F28C38;
+      border-bottom-color: #F28C38;
+    }
+
+    .footer-divider {
+      width: 40px;
+      height: 2px;
+      background-color: #D4DDE8;
+      margin: 1.25rem auto;
+      border-radius: 2px;
+    }
+
+    .footer-designer {
+      font-size: 0.78rem;
+      color: #718096;
+    }
+
+    .footer-designer strong {
+      color: #134E5E;
+      font-weight: 600;
+    }
+
+
+    /* ============================================================
+       DISEÑO RESPONSIVO — Mobile First
+       ============================================================ */
+
+    /* ── Tablets (≥ 640px) ─────────────────────── */
+    @media (min-width: 640px) {
+      .infographic {
+        padding: 3rem 2rem 3.5rem;
+      }
+
+      .header-title {
+        font-size: 1.95rem;
+      }
+
+      .header-subtitle {
+        font-size: 0.95rem;
+      }
+
+      .infographic-list {
+        gap: 1.5rem;
+      }
+
+      .list-item {
+        padding: 1.75rem;
+        gap: 1.5rem;
+        grid-template-columns: 68px 1fr;
+      }
+
+      .icon-circle {
+        width: 68px;
+        height: 68px;
+      }
+
+      .icon-number {
+        font-size: 1.5rem;
+      }
+
+      .item-title {
+        font-size: 1.08rem;
+      }
+
+      .item-desc {
+        font-size: 0.875rem;
+      }
+    }
+
+    /* ── Escritorio (≥ 1024px) ─────────────────── */
+    @media (min-width: 1024px) {
+      .infographic {
+        padding: 4rem 1.5rem 5rem;
+      }
+
+      .header-title {
+        font-size: 2.3rem;
+      }
+
+      .header-subtitle {
+        font-size: 1.05rem;
+      }
+
+      .infographic-list {
+        gap: 1.75rem;
+      }
+
+      .list-item {
+        padding: 2rem 2.25rem;
+        gap: 2rem;
+        grid-template-columns: 80px 1fr;
+        border-radius: 18px;
+      }
+
+      .icon-circle {
+        width: 80px;
+        height: 80px;
+      }
+
+      .icon-number {
+        font-size: 1.75rem;
+      }
+
+      .item-emoji {
+        font-size: 1.15rem;
+      }
+
+      .item-title {
+        font-size: 1.2rem;
+        padding-bottom: 10px;
+        background-size: 100px 7px;
+      }
+
+      .item-desc {
+        font-size: 0.92rem;
+      }
+
+      .footer-text {
+        font-size: 0.82rem;
+      }
+    }
+
+    /* ── Pantallas grandes (≥ 1280px) ──────────── */
+    @media (min-width: 1280px) {
+      .infographic {
+        padding: 5rem 2rem 6rem;
+      }
+
+      .list-item {
+        padding: 2.25rem 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="infographic">
+
+    <!-- ========== ENCABEZADO ========== -->
+    <header class="infographic-header">
+      <span class="header-tag">Investigación Educativa</span>
+      <h1 class="header-title">5 Hallazgos Clave sobre Aprendizaje Activo e Indagación en Enseñanza Intensiva</h1>
+      <p class="header-subtitle">Lo que revela el estudio sobre experiencias de académicos en educación superior con formatos de bloques</p>
+      <div class="header-deco" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </header>
+
+    <!-- ========== LISTA INTERACTIVA ========== -->
+    <ol class="infographic-list">
+
+      <!-- Ítem 1 -->
+      <li class="list-item">
+        <div class="item-icon" aria-hidden="true">
+          <span class="icon-circle">
+            <span class="icon-number">1</span>
+          </span>
+        </div>
+        <div class="item-content">
+          <h2 class="item-title">
+            <span class="item-emoji">🔬</span>
+            El aprendizaje activo funciona bien en la enseñanza intensiva
+          </h2>
+          <p class="item-desc">Los académicos describieron con claridad y confianza múltiples estrategias de aprendizaje activo — trabajo en grupos pequeños, actividades prácticas, proyectos en el mundo real y práctica en escuelas — como componentes naturales del modelo de bloques. La intensidad del formato facilitó, en muchos casos, experiencias más inmersivas que en el semestre tradicional.</p>
+        </div>
+      </li>
+
+      <!-- Ítem 2 -->
+      <li class="list-item">
+        <div class="item-icon" aria-hidden="true">
+          <span class="icon-circle">
+            <span class="icon-number">2</span>
+          </span>
+        </div>
+        <div class="item-content">
+          <h2 class="item-title">
+            <span class="item-emoji">❓</span>
+            El aprendizaje basado en indagación (IBL) se reduce a "hacer preguntas"
+          </h2>
+          <p class="item-desc">La mayoría de los participantes (6 de 9) conceptualizó el IBL únicamente como formular preguntas en clase, ignorando sus fases más profundas: recolección de datos, análisis, reflexión y elaboración de conclusiones. Solo dos académicos demostraron una comprensión más completa del enfoque.</p>
+        </div>
+      </li>
+
+      <!-- Ítem 3 -->
+      <li class="list-item">
+        <div class="item-icon" aria-hidden="true">
+          <span class="icon-circle">
+            <span class="icon-number">3</span>
+          </span>
+        </div>
+        <div class="item-content">
+          <h2 class="item-title">
+            <span class="item-emoji">⏳</span>
+            El tiempo comprimido es el principal obstáculo para el IBL
+          </h2>
+          <p class="item-desc">El formato intensivo de 4 semanas limita los ciclos iterativos de acción y reflexión que el IBL requiere. Esto genera una tensión estructural: el modelo de bloques favorece el ritmo del aprendizaje activo, pero restringe la profundidad que demanda la indagación genuina.</p>
+        </div>
+      </li>
+
+      <!-- Ítem 4 -->
+      <li class="list-item">
+        <div class="item-icon" aria-hidden="true">
+          <span class="icon-circle">
+            <span class="icon-number">4</span>
+          </span>
+        </div>
+        <div class="item-content">
+          <h2 class="item-title">
+            <span class="item-emoji">📖</span>
+            Dewey como marco filosófico unificador
+          </h2>
+          <p class="item-desc">El estudio ancla ambos enfoques en la filosofía de John Dewey: aprender a través de la experiencia directa, la participación activa y la construcción colaborativa del conocimiento. Los participantes que aplicaban prácticas más ricas — sin nombrarlo — ya estaban operando bajo principios deweanos.</p>
+        </div>
+      </li>
+
+      <!-- Ítem 5 -->
+      <li class="list-item">
+        <div class="item-icon" aria-hidden="true">
+          <span class="icon-circle">
+            <span class="icon-number">5</span>
+          </span>
+        </div>
+        <div class="item-content">
+          <h2 class="item-title">
+            <span class="item-emoji">🎯</span>
+            Se necesita formación docente específica en IBL
+          </h2>
+          <p class="item-desc">Los académicos carecen de desarrollo profesional enfocado en IBL. El estudio concluye que sin espacios de aprendizaje colaborativo entre docentes, el IBL seguirá siendo subutilizado o mal aplicado, independientemente del formato de entrega del curso.</p>
+        </div>
+      </li>
+
+    </ol>
+
+    <!-- ========== PIE DE PÁGINA ========== -->
+    <footer class="infographic-footer">
+      <div class="footer-source">
+        <p class="footer-label">Fuente:</p>
+        <p class="footer-text">Navigating Pedagogical Innovation in Higher Education: Education Academics' Experiences with Active and Inquiry-Based Learning in Intensive Teaching</p>
+        <p class="footer-doi">DOI: <a href="https://doi.org/10.1007/s10755-025-09807-y" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s10755-025-09807-y</a></p>
+      </div>
+      <div class="footer-divider" aria-hidden="true"></div>
+      <p class="footer-designer">Diseñado por: <strong>Joshely Camacho Agip</strong></p>
+    </footer>
+
+  </main>
+
+</body>
+</html>
